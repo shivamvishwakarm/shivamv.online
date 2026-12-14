@@ -4,6 +4,81 @@ This document explains the key architectural decisions made for the Engineering 
 
 ---
 
+## System Architecture Diagram
+
+```mermaid
+flowchart TB
+    subgraph External["External Content Sources"]
+        RSS["RSS / Atom Feeds"]
+        SITEMAP["XML Sitemaps & Indexes"]
+        ARCHIVE["HTML Archives & JSON APIs"]
+    end
+
+    subgraph Users["Clients"]
+        OWNER["Owner Browser (Private App)"]
+        PUBLIC["Public Visitor (/curated)"]
+    end
+
+    subgraph CFWorker["Cloudflare Workers Free Runtime (worker.ts)"]
+        FETCH["fetch() -> OpenNext Next.js 15 App"]
+        CRON["scheduled() -> Cloudflare Cron Triggers"]
+        ASSETS["ASSETS Binding (Static Assets)"]
+
+        subgraph WebApp["Next.js App Router & APIs"]
+            PUB_UI["Public Routes (/curated, /api/curated, Portfolio)"]
+            AUTH["ADMIN_SECRET Auth Guard"]
+            PRIV_UI["Private UI (/feed, /latest, /discover, /articles/[id], /reading-list, /library, /collections, /sources, /settings)"]
+            PRIV_API["Private APIs (/api/feed, /api/articles/*, /api/sources/*, /api/collections/*, /api/settings/*, /api/pipeline/jobs)"]
+        end
+
+        subgraph Pipeline["Modular Pipeline (src/lib/)"]
+            DISC["Discovery (safeFetchText SSRF Guard + URL Normalizer + Adapters)"]
+            EXT["Extraction (Cheerio + Linkedom + Readability + SHA-256)"]
+            EVAL["Evaluation (Workers AI + 9k Neuron Cap + Heuristic Fallback)"]
+            REC["Recommendations (0.40Q + 0.40P + 0.15F + 0.05D + Diversity)"]
+        end
+    end
+
+    subgraph CFBindings["Cloudflare Free Bindings"]
+        D1["Cloudflare D1 (SQLite + Drizzle ORM + FTS5 + pipeline_jobs)"]
+        AI["Cloudflare Workers AI (@cf/meta/llama-3.1-8b-instruct-fast)"]
+    end
+
+    OWNER --> FETCH
+    PUBLIC --> FETCH
+    FETCH --> ASSETS
+    FETCH --> PUB_UI
+    FETCH --> AUTH
+    AUTH --> PRIV_UI
+    AUTH --> PRIV_API
+
+    CRON -->|"0 */6 * * * Recent"| DISC
+    CRON -->|"0 2 * * * Backfill"| DISC
+    CRON -->|"0 */2 * * * Process"| EXT
+    CRON -->|"0 */2 * * * Process"| EVAL
+    CRON -->|"0 6 * * * Daily Brief"| REC
+
+    PRIV_API --> DISC
+    PRIV_API --> EXT
+    PRIV_API --> EVAL
+    PRIV_API --> REC
+
+    RSS --> DISC
+    SITEMAP --> DISC
+    ARCHIVE --> DISC
+
+    DISC -->|"discovery_candidates"| D1
+    EXT -->|"articles + article_sources + FTS5"| D1
+    EVAL -->|"<= 9,000 neurons/day"| AI
+    EVAL -->|"article_evaluations + topics + techs"| D1
+    REC -->|"recommendation_sets + items"| D1
+
+    PRIV_UI --> D1
+    PUB_UI -->|"is_published = 1 only (no notes/state)"| D1
+```
+
+---
+
 ## 1. Key Project & Architectural Decisions
 
 ### 1.1 Modular Monolith on Next.js + Cloudflare Workers (₹0/month)
