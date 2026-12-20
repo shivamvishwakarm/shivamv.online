@@ -2,28 +2,12 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BookOpen,
-  Bookmark,
-  Compass,
-  FolderKanban,
-  Globe,
-  Library,
-  Rss,
-  Settings,
-  Sparkles,
-} from "lucide-react";
+import { CheckCircle2, Library, Sparkles } from "lucide-react";
 
 const NAV_ITEMS = [
   { href: "/feed", label: "Daily Feed", icon: Sparkles },
-  { href: "/latest", label: "Latest", icon: BookOpen },
-  { href: "/discover", label: "Discover", icon: Compass },
-  { href: "/reading-list", label: "Reading List", icon: Bookmark },
-  { href: "/library", label: "Library", icon: Library },
-  { href: "/collections", label: "Collections", icon: FolderKanban },
-  { href: "/sources", label: "Sources", icon: Rss },
-  { href: "/settings", label: "Settings", icon: Settings },
-  { href: "/curated", label: "Public Curated", icon: Globe },
+  { href: "/read", label: "Read Blogs", icon: CheckCircle2 },
+  { href: "/library", label: "All Blogs", icon: Library },
 ];
 
 export function PlatformNav() {
@@ -31,14 +15,14 @@ export function PlatformNav() {
 
   return (
     <header className="border-b border-zinc-200 dark:border-zinc-800 bg-background/95 backdrop-blur sticky top-0 z-30">
-      <div className="max-w-5xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-2.5">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-3 flex flex-col gap-2.5">
         <div className="flex items-center justify-between gap-4">
           <Link
             href="/feed"
             className="font-semibold tracking-tight text-base sm:text-lg text-foreground flex items-center gap-2"
           >
             <span className="inline-block w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400" />
-            Engineering Intelligence
+            Curated Engineering Reads
           </Link>
           <Link
             href="/"

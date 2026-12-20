@@ -50,7 +50,7 @@ export async function ensureInterestProfile(db: AppDatabase) {
       profileName: "Personal Engineering Profile",
       currentLearningGoals: JSON.stringify(DEFAULT_LEARNING_GOALS),
       preferredDifficulty: "intermediate",
-      dailyRecommendationCount: 8,
+      dailyRecommendationCount: 2,
       publicFeedEnabled: false,
       createdAt: now,
       updatedAt: now,

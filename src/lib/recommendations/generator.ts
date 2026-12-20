@@ -160,7 +160,7 @@ export async function generateDailyRecommendations(
   }));
 
   const selected = selectDiverseRecommendations(candidates, ctx, {
-    targetCount: profile.dailyRecommendationCount,
+    targetCount: 2,
     maxPerSource: 2,
     minQualityScore: 45,
   });

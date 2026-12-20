@@ -132,7 +132,8 @@ export async function getDailyFeed(
     )
     .leftJoin(readingStates, eq(readingStates.articleId, articles.id))
     .where(eq(recommendationItems.recommendationSetId, setRow.id))
-    .orderBy(recommendationItems.rank);
+    .orderBy(recommendationItems.rank)
+    .limit(2);
 
   const ids = rows.map((r) => r.article.id);
   const { topicsMap, techsMap } = await hydrateTags(db, ids);
