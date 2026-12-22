@@ -1,7 +1,6 @@
 import ProfileImage from "@/components/Profile";
 import Socials from "@/components/socials";
 import { USER } from "@/data/user";
-import PRCard from "@/components/cards/pr-card";
 import { GitHubContributions } from "@/components/ui/contribution-graph/contribute";
 import Link from "next/link";
 import { FileText } from "lucide-react";
