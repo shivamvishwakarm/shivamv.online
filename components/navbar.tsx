@@ -12,6 +12,7 @@ const navLinks = [
   { href: "/", label: "Home" },
   { href: "/bookshelf", label: "Bookshelf" },
   { href: "/blog", label: "Blog" },
+  { href: "/feed", label: "Feed" },
 ];
 
 const Navbar = () => {
@@ -33,7 +34,12 @@ const Navbar = () => {
         {/* Nav links */}
         <div className="flex items-center gap-5">
           {navLinks.map(({ href, label }) => {
-            const isActive = pathname === href;
+            const isActive =
+              pathname === href ||
+              (href === "/feed" &&
+                (pathname?.startsWith("/feed") ||
+                  pathname?.startsWith("/read") ||
+                  pathname?.startsWith("/library")));
             return (
               <Link
                 key={href}

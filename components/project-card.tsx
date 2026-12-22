@@ -1,6 +1,6 @@
 import React from "react";
 import Link from "next/link";
-import { ArrowUpRight, Dot, Github } from "lucide-react";
+import { ArrowUpRight, Github } from "lucide-react";
 
 interface Project {
   name: string;
