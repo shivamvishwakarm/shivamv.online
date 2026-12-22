@@ -19,8 +19,8 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Typecheck
-        run: npm run typecheck
+      - name: Generate Next.js types & Typecheck
+        run: npx next typegen && npm run typecheck
 
       - name: Lint
         run: npm run lint
