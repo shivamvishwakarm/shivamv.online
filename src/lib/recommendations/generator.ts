@@ -51,6 +51,8 @@ export async function generateDailyRecommendations(
   }
 
   const profile = await ensureInterestProfile(db);
+
+  // My topic preference like: distributed system
   const topicPrefRows = await db
     .select({
       name: topics.name,
@@ -59,6 +61,7 @@ export async function generateDailyRecommendations(
     .from(topicPreferences)
     .innerJoin(topics, eq(topicPreferences.topicId, topics.id));
 
+    // My tech preference like: React,Rust
   const techPrefRows = await db
     .select({
       name: technologies.name,

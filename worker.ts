@@ -43,7 +43,8 @@ export default {
         );
 
         try {
-          if (cron === "0 */6 * * *") {
+          // runs every 6 hours means 4 time a day.
+          if (cron === "0 */6 * * *") { 
             await seedDefaultSources(db);
             const discovery = await runRecentDiscoveryBatch(db, 5);
             console.log(
@@ -53,6 +54,7 @@ export default {
                 sourcesProcessed: discovery.length,
               })
             );
+            // runs every 2 hours means 12 times a day
           } else if (cron === "0 */2 * * *") {
             const extraction = await runExtractionBatch(db, 5);
             const evaluation = await runEvaluationBatch(db, env.AI, 5);
@@ -64,6 +66,7 @@ export default {
                 evaluation,
               })
             );
+            // runs every day at 2:00 AM
           } else if (cron === "0 2 * * *") {
             const histSources = await db
               .select()
@@ -80,6 +83,8 @@ export default {
             for (const src of histSources) {
               await backfillSourceBatch(db, src, 20);
             }
+
+            // runs every day 6:00 AM
           } else if (cron === "0 6 * * *") {
             const rec = await generateDailyRecommendations(db);
             console.log(
