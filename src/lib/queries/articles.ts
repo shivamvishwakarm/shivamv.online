@@ -42,44 +42,49 @@ export interface ArticleSummaryDto {
   finalScore?: number;
 }
 
+const D1_MAX_IN_PARAMS = 90;
+
 async function hydrateTags(db: AppDatabase, articleIds: string[]) {
-  if (articleIds.length === 0) {
-    return {
-      topicsMap: new Map<string, string[]>(),
-      techsMap: new Map<string, string[]>(),
-    };
-  }
-
-  const topicRows = await db
-    .select({ articleId: articleTopics.articleId, name: topics.name })
-    .from(articleTopics)
-    .innerJoin(topics, eq(articleTopics.topicId, topics.id))
-    .where(inArray(articleTopics.articleId, articleIds));
-
-  const techRows = await db
-    .select({
-      articleId: articleTechnologies.articleId,
-      name: technologies.name,
-    })
-    .from(articleTechnologies)
-    .innerJoin(
-      technologies,
-      eq(articleTechnologies.technologyId, technologies.id)
-    )
-    .where(inArray(articleTechnologies.articleId, articleIds));
-
   const topicsMap = new Map<string, string[]>();
-  for (const r of topicRows) {
-    const arr = topicsMap.get(r.articleId) ?? [];
-    arr.push(r.name);
-    topicsMap.set(r.articleId, arr);
+  const techsMap = new Map<string, string[]>();
+
+  if (articleIds.length === 0) {
+    return { topicsMap, techsMap };
   }
 
-  const techsMap = new Map<string, string[]>();
-  for (const r of techRows) {
-    const arr = techsMap.get(r.articleId) ?? [];
-    arr.push(r.name);
-    techsMap.set(r.articleId, arr);
+  for (let i = 0; i < articleIds.length; i += D1_MAX_IN_PARAMS) {
+    const chunk = articleIds.slice(i, i + D1_MAX_IN_PARAMS);
+
+    const [topicRows, techRows] = await Promise.all([
+      db
+        .select({ articleId: articleTopics.articleId, name: topics.name })
+        .from(articleTopics)
+        .innerJoin(topics, eq(articleTopics.topicId, topics.id))
+        .where(inArray(articleTopics.articleId, chunk)),
+      db
+        .select({
+          articleId: articleTechnologies.articleId,
+          name: technologies.name,
+        })
+        .from(articleTechnologies)
+        .innerJoin(
+          technologies,
+          eq(articleTechnologies.technologyId, technologies.id)
+        )
+        .where(inArray(articleTechnologies.articleId, chunk)),
+    ]);
+
+    for (const r of topicRows) {
+      const arr = topicsMap.get(r.articleId) ?? [];
+      arr.push(r.name);
+      topicsMap.set(r.articleId, arr);
+    }
+
+    for (const r of techRows) {
+      const arr = techsMap.get(r.articleId) ?? [];
+      arr.push(r.name);
+      techsMap.set(r.articleId, arr);
+    }
   }
 
   return { topicsMap, techsMap };
@@ -210,14 +215,14 @@ export async function queryArticles(
     .where(
       and(
         eq(articles.extractionStatus, "extracted"),
-        params.contentType
-          ? eq(articles.contentType, params.contentType)
-          : undefined,
-        params.difficulty
-          ? eq(articles.difficulty, params.difficulty)
-          : undefined,
-        params.lifespan ? eq(articles.lifespan, params.lifespan) : undefined,
-        params.bookmarked ? eq(readingStates.bookmarked, true) : undefined
+        // params.contentType
+        //   ? eq(articles.contentType, params.contentType)
+        //   : undefined,
+        // params.difficulty
+        //   ? eq(articles.difficulty, params.difficulty)
+        //   : undefined,
+        // params.lifespan ? eq(articles.lifespan, params.lifespan) : undefined,
+        // params.bookmarked ? eq(readingStates.bookmarked, true) : undefined
       )
     )
     .orderBy(

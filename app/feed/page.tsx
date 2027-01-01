@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { Sparkles } from "lucide-react";
+import { useOwnerStatus } from "@/hooks/use-owner-status";
 import { PlatformNav } from "@/components/intelligence/platform-nav";
 import { ArticleCard } from "@/components/intelligence/article-card";
 import type { ArticleSummaryDto } from "@/src/lib/queries/articles";
@@ -10,6 +11,18 @@ export default function DailyFeedPage() {
   const [date, setDate] = useState<string>("");
   const [items, setItems] = useState<ArticleSummaryDto[]>([]);
   const [loading, setLoading] = useState(true);
+  const { isOwner } = useOwnerStatus();
+
+  function handleStatusChange(
+    articleId: string,
+    nextStatus: "completed" | "unread"
+  ) {
+    setItems((prev) =>
+      prev.map((item) =>
+        item.id === articleId ? { ...item, readingStatus: nextStatus } : item
+      )
+    );
+  }
 
   useEffect(() => {
     async function load() {
@@ -61,7 +74,12 @@ export default function DailyFeedPage() {
         ) : (
           <div className="space-y-4">
             {items.map((item) => (
-              <ArticleCard key={item.id} article={item} />
+              <ArticleCard
+                key={item.id}
+                article={item}
+                canToggleRead={isOwner}
+                onStatusChange={handleStatusChange}
+              />
             ))}
           </div>
         )}

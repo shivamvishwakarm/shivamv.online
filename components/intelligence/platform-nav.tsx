@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CheckCircle2, Library, Sparkles } from "lucide-react";
+import { CheckCircle2, Library, ShieldCheck, Sparkles } from "lucide-react";
+import { useOwnerStatus } from "@/hooks/use-owner-status";
 
 const NAV_ITEMS = [
   { href: "/feed", label: "Daily Feed", icon: Sparkles },
@@ -12,6 +13,7 @@ const NAV_ITEMS = [
 
 export function PlatformNav() {
   const pathname = usePathname();
+  const { isOwner } = useOwnerStatus();
 
   return (
     <header className="border-b border-zinc-200 dark:border-zinc-800 bg-background/95 backdrop-blur sticky top-0 z-30">
@@ -24,12 +26,27 @@ export function PlatformNav() {
             <span className="inline-block w-2 h-2 rounded-full bg-teal-600 dark:bg-teal-400" />
             Curated Engineering Reads
           </Link>
-          <Link
-            href="/"
-            className="text-xs text-zinc-500 hover:text-foreground transition-colors"
-          >
-            Portfolio Home →
-          </Link>
+          <div className="flex items-center gap-3">
+            {isOwner ? (
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium bg-teal-50 text-teal-700 border border-teal-200 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800">
+                <ShieldCheck className="w-3 h-3" />
+                Owner
+              </span>
+            ) : (
+              <Link
+                href="/admin"
+                className="text-xs text-zinc-500 hover:text-foreground transition-colors"
+              >
+                Owner login
+              </Link>
+            )}
+            <Link
+              href="/"
+              className="text-xs text-zinc-500 hover:text-foreground transition-colors"
+            >
+              Portfolio Home →
+            </Link>
+          </div>
         </div>
         <nav
           aria-label="Platform Navigation"

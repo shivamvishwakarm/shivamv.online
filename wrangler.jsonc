@@ -15,7 +15,8 @@
 			"binding": "DB",
 			"database_name": "engineering-intelligence-db",
 			"database_id": "927756d6-7111-433c-9488-dee138d55930",
-			"migrations_dir": "drizzle"
+			"migrations_dir": "drizzle",
+			"remote": true
 		},
 		{
 			"binding": "engineering_intelligence_db",

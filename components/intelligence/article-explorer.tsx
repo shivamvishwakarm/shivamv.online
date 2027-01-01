@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { Search } from "lucide-react";
+import { useOwnerStatus } from "@/hooks/use-owner-status";
 import type { ArticleSummaryDto } from "@/src/lib/queries/articles";
 import { ArticleCard } from "./article-card";
 
@@ -22,6 +23,24 @@ export function ArticleExplorer({
   const [loading, setLoading] = useState(true);
   const [q, setQ] = useState("");
   const [status, setStatus] = useState("");
+  const { isOwner } = useOwnerStatus();
+
+  function handleStatusChange(
+    articleId: string,
+    nextStatus: "completed" | "unread"
+  ) {
+    setItems((prev) => {
+      if (endpoint === "/api/articles/read" && nextStatus !== "completed") {
+        return prev.filter((item) => item.id !== articleId);
+      }
+      if (showStatusFilter && status && status !== nextStatus) {
+        return prev.filter((item) => item.id !== articleId);
+      }
+      return prev.map((item) =>
+        item.id === articleId ? { ...item, readingStatus: nextStatus } : item
+      );
+    });
+  }
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -97,7 +116,12 @@ export function ArticleExplorer({
       ) : (
         <div className="space-y-4">
           {items.map((item) => (
-            <ArticleCard key={item.id} article={item} />
+            <ArticleCard
+              key={item.id}
+              article={item}
+              canToggleRead={isOwner}
+              onStatusChange={handleStatusChange}
+            />
           ))}
         </div>
       )}
