@@ -1,4 +1,4 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, or, sql } from "drizzle-orm";
 import {
   articleEvaluations,
   articles,
@@ -215,6 +215,14 @@ export async function queryArticles(
     .where(
       and(
         eq(articles.extractionStatus, "extracted"),
+        params.status === "unread"
+          ? or(
+              isNull(readingStates.status),
+              eq(readingStates.status, "unread")
+            )
+          : params.status
+            ? eq(readingStates.status, params.status)
+            : undefined
         // params.contentType
         //   ? eq(articles.contentType, params.contentType)
         //   : undefined,
@@ -288,10 +296,6 @@ export async function queryArticles(
     results = results.filter((a) =>
       a.technologies.some((t) => t.toLowerCase() === techLower)
     );
-  }
-
-  if (params.status) {
-    results = results.filter((a) => a.readingStatus === params.status);
   }
 
   return results.slice(0, limit);
