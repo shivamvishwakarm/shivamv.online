@@ -2,6 +2,8 @@ import Link from "next/link";
 import { ArrowRight, CheckCircle2, ShieldCheck } from "lucide-react";
 import { PlatformNav } from "@/components/intelligence/platform-nav";
 
+export const dynamic = "force-dynamic";
+
 export const metadata = {
   title: "Owner Access | Curated Engineering Reads",
   description: "Sign in via Cloudflare Access to manage reading state.",

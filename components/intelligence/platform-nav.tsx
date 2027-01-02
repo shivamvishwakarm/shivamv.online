@@ -33,12 +33,12 @@ export function PlatformNav() {
                 Owner
               </span>
             ) : (
-              <Link
+              <a
                 href="/admin"
                 className="text-xs text-zinc-500 hover:text-foreground transition-colors"
               >
                 Owner login
-              </Link>
+              </a>
             )}
             <Link
               href="/"
